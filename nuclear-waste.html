@@ -167,6 +167,19 @@
     -webkit-filter: grayscale(100%);
     filter: grayscale(100%);
   }
+
+  @media (max-width: 480px) {
+    .detail-info .download-button {
+      display: block;
+      width: -moz-fit-content;
+      width: fit-content;
+      margin: 0 auto 20px auto;
+    }
+
+    .detail-info > br {
+      display: none;
+    }
+  }
 </style>
 </head>
 <body>
