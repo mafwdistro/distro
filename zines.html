@@ -135,6 +135,46 @@
     font-weight: bold;
   }
 
+  .sort input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 14px;
+    background: none;
+    border: 1px solid #ffffff;
+    border-radius: 0;
+    padding: 8px 10px;
+    color: #ffffff;
+    font: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .sort input::placeholder {
+    color: #888888;
+  }
+
+  .more {
+    display: block;
+    margin: 0 auto 30px auto;
+    background: none;
+    border: 1px solid #ffffff;
+    padding: 6px 16px;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.85em;
+    cursor: pointer;
+  }
+
+  .more:hover {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  .card[hidden], .tag-name[hidden], .more[hidden] {
+    display: none;
+  }
+
   @media (max-width: 480px) {
     body {
       padding: 20px 15px;
@@ -160,25 +200,26 @@
 document.addEventListener('DOMContentLoaded', function () {
   var grid = document.querySelector('.grid');
   var bar = document.querySelector('.sort');
-  var pager = document.querySelector('.pager');
+  var more = document.querySelector('.more');
   if (!grid || !bar) return;
-  var here = Array.from(grid.children);
-  var all = null;
-
-  function everyCard() {
-    var pages = (bar.dataset.pages || '').split(' ').filter(Boolean);
-    if (!pages.length) return Promise.resolve(here);
-    return all = all || Promise.all(pages.map(function (page) {
-      return fetch(page).then(function (r) { return r.text(); }).then(function (t) {
-        return Array.from(new DOMParser().parseFromString(t, 'text/html').querySelectorAll('.grid .card'));
-      });
-    })).then(function (lists) { return [].concat.apply([], lists); }).catch(function () { return here; });
-  }
+  var find = bar.querySelector('input');
+  var order = 'default';
+  var start = Array.from(grid.children);
+  var step = parseInt(bar.dataset.show, 10) || 12;
+  var limit = step;
 
   function name(card) { return card.textContent.trim(); }
   function byName(a, b) { return name(a).localeCompare(name(b), undefined, { numeric: true, sensitivity: 'base' }); }
 
-  function tagged(cards) {
+  function found() {
+    var words = (find ? find.value : '').toLowerCase().split(/[\s,]+/).filter(Boolean);
+    return start.filter(function (card) {
+      var text = (name(card) + ' ' + (card.dataset.tags || '')).toLowerCase();
+      return words.every(function (w) { return text.indexOf(w) >= 0; });
+    });
+  }
+
+  function byTag(cards) {
     var groups = {}, out = [];
     cards.forEach(function (card) {
       var tags = (card.dataset.tags || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
@@ -197,17 +238,36 @@ document.addEventListener('DOMContentLoaded', function () {
     return out;
   }
 
-  bar.addEventListener('click', function (e) {
-    var by = e.target.dataset.by;
-    if (!by) return;
-    bar.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === e.target); });
-    (by === 'default' ? Promise.resolve(here) : everyCard()).then(function (cards) {
-      if (!e.target.classList.contains('on')) return;
-      var list = by === 'name' ? cards.slice().sort(byName) : by === 'tag' ? tagged(cards) : cards;
-      grid.replaceChildren.apply(grid, list);
-      if (pager) pager.style.display = by === 'default' ? '' : 'none';
+  function show() {
+    var n = 0, left = false;
+    Array.from(grid.children).forEach(function (el) {
+      if (el.className === 'card') n++;
+      el.hidden = el.className === 'card' ? n > limit : n >= limit;
+      left = left || el.hidden;
     });
-  });
+    if (more) more.hidden = !left;
+  }
+
+  function sort(by) {
+    order = by;
+    bar.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.by === by); });
+    limit = step;
+    var cards = found();
+    grid.replaceChildren.apply(grid, by === 'name' ? cards.sort(byName) : by === 'tag' ? byTag(cards) : cards);
+    if (!cards.length) {
+      var none = document.createElement('div');
+      none.className = 'tag-name';
+      none.textContent = 'No zines found';
+      grid.append(none);
+    }
+    show();
+  }
+
+  bar.addEventListener('click', function (e) { if (e.target.dataset.by) sort(e.target.dataset.by); });
+  if (find) find.addEventListener('input', function () { sort(order); });
+  if (more) more.addEventListener('click', function () { limit += step; show(); });
+  grid.addEventListener('showall', function () { if (find) find.value = ''; sort('default'); limit = Infinity; show(); if (more) more.hidden = false; });
+  show();
 });
 </script>
 </head>
@@ -220,7 +280,8 @@ document.addEventListener('DOMContentLoaded', function () {
   <a href="/mafw">mAFW?</a>
 </nav>
 
-<div class="sort">
+<div class="sort" data-show="12">
+  <input type="search" placeholder="Search titles and tags" aria-label="Search titles and tags">
   Sort by:
   <button type="button" data-by="default" class="on">Default</button>
   <button type="button" data-by="name">Name</button>
@@ -245,6 +306,8 @@ document.addEventListener('DOMContentLoaded', function () {
   <a class="card" href="/blessed-is-the-flame" data-tags="Anarcho-nihilism"><img src="blessed_is_the_flame-cover.jpg" alt="Blessed Is The Flame cover"><span>Blessed Is The Flame</span></a>
   <a class="card" href="/accomplices-not-allies" data-tags="Self Defense"><img src="accomplices_not_allies-cover.jpg" alt="Accomplices Not Allies cover"><span>Accomplices Not Allies</span></a>
 </div>
+
+<button type="button" class="more">Show more</button>
 
 <div class="horizon" style="width: 60.9%;">
   <img src="bottom.png" alt="Desert horizon">
