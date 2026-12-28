@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAFW Distro</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+
+<style>
+  @font-face {
+    font-family: 'AlanisHand';
+    src: url('alanis_hand.ttf') format('truetype');
+  }
+
+  @font-face {
+    font-family: 'ModernTypewriter';
+    src: url('modern_typewriter.ttf') format('truetype');
+  }
+
+  body {
+    background-color: #000000;
+    color: #ffffff;
+    font-family: 'ModernTypewriter', 'Noto Sans', sans-serif;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+
+  h1 {
+    font-size: 2.5em;
+    margin-top: 0;
+    margin-bottom: 30px;
+  }
+
+  .label {
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+
+  .book {
+    margin-bottom: 25px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .book-cover {
+    width: 60px;
+    height: auto;
+    border: 1px solid #ffffff;
+    flex-shrink: 0;
+  }
+
+  .book-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .book-line a {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.9em;
+  }
+
+  .book-line a:hover {
+    text-decoration: underline;
+  }
+
+  .description {
+    color: #cccccc;
+    margin-top: 4px;
+    font-size: 0.8em;
+  }
+
+  .post-title {
+    font-weight: bold;
+    font-size: 1em;
+    margin-bottom: 4px;
+  }
+
+  .post-date {
+    color: #888888;
+    font-size: 0.75em;
+    margin-bottom: 4px;
+  }
+
+  .post-text p {
+    margin: 0 0 14px 0;
+    font-size: 0.8em;
+  }
+
+  .post-text p:last-child {
+    margin-bottom: 0;
+  }
+
+  nav {
+    margin-bottom: 30px;
+  }
+
+  nav a {
+    color: #ffffff;
+    text-decoration: none;
+    margin-right: 20px;
+    font-size: 1.65em;
+    font-family: 'AlanisHand', 'Roboto', 'Noto Sans', sans-serif;
+  }
+
+  nav a:hover {
+    text-decoration: underline;
+  }
+
+  .announcement {
+    border: 1px solid #ffffff;
+    padding: 15px 20px;
+    font-size: .8em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'ModernTypewriter', 'Noto Sans', sans-serif;
+    color: #ff0000;
+    margin-bottom: 40px;
+  }
+
+  .announcement-icon {
+    height: 1em;
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .show-more-container {
+    margin-top: 10px;
+    text-align: center;
+  }
+
+  .show-more-button {
+    display: inline-block;
+    color: #ffffff;
+    text-decoration: none;
+    border: 1px solid #ffffff;
+    padding: 6px 16px;
+    font-size: 0.85em;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .show-more-button:hover {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  .horizon {
+    display: block;
+    margin: px auto 0 auto;
+    width: 42.5%;
+  }
+
+  .horizon img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 480px) {
+    body {
+      padding: 20px 15px;
+    }
+
+    nav a {
+      display: inline-block;
+      margin-right: 14px;
+      margin-bottom: 8px;
+    }
+
+    .announcement {
+      padding: 12px 15px;
+    }
+  }
+
+  .announcement a {
+    color: inherit;
+  }
+
+  .card img, .book-cover, .detail-cover {
+    -webkit-filter: grayscale(100%);
+    filter: grayscale(100%);
+  }
+</style>
+</head>
+
+<body>
+
+<a href="/index"><img src="horizon.png" alt="MAFW Distro" style="display: block; margin-bottom: 30px; width: 81.1%; height: auto;"></a>
+
+<nav style="font-size: 1.3em;">
+  <a href="/zines">Zines</a>
+  <a href="/contact">Contact</a>
+  <a href="/mafw">mAFW?</a>
+</nav>
+
+<div class="post-title">Hello again</div>
+<div class="post-date">December 27, 2026</div>
+<div class="post-text">
+  <p>Like a fox awakening from a long slumber, we will soon return.</p>
+</div>
+
+<br>
+
+<div id="latest-zines">
+  <div class="label">Latest zines:</div>
+
+  <div class="book">
+    <img class="book-cover" src="but_we_have_to-cover.jpg" alt="But We Have To cover">
+    <div class="book-info">
+      <div class="book-line"><a href="/but-we-have-to">But We Have To</a></div>
+      <div class="description"></div>
+    </div>
+  </div>
+
+  <div class="book">
+    <img class="book-cover" src="propaganda_by_the_deed-cover.jpg" alt="Propaganda By The Deed cover">
+    <div class="book-info">
+      <div class="book-line"><a href="/propaganda-by-the-deed">Propaganda By The Deed</a></div>
+      <div class="description"></div>
+    </div>
+  </div>
+
+  <div class="book">
+    <img class="book-cover" src="niaw_cover.png" alt="Nuclear (is a) Waste cover">
+    <div class="book-info">
+      <div class="book-line"><a href="/nuclear-waste">Nuclear (is a) Waste</a></div>
+      <div class="description">A Critical look at the Nuclear Industry of the Southwest "USA"</div>
+    </div>
+  </div>
+
+  <div class="book">
+    <img class="book-cover" src="desert_zine-cover.jpg" alt="Desert cover">
+    <div class="book-info">
+      <div class="book-line"><a href="/desert">Desert</a></div>
+      <div class="description"></div>
+    </div>
+  </div>
+
+  <div class="book">
+    <img class="book-cover" src="blessed_is_the_flame-cover.jpg" alt="Blessed Is The Flame cover">
+    <div class="book-info">
+      <div class="book-line"><a href="/blessed-is-the-flame">Blessed Is The Flame</a></div>
+      <div class="description">An introduction to concentration camp resistance and anarcho-nihilism</div>
+    </div>
+  </div>
+</div>
+
+<div class="horizon" style="width: 60.9%;">
+  <img src="bottom.png" alt="Desert horizon">
+</div>
+
+<a rel="me" href="https://ni.hil.ist/@mafwdistro"></a>
+
+</body>
+</html>

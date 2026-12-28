@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zines - MAFW Distro</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<style>
+  @font-face {
+    font-family: 'AlanisHand';
+    src: url('alanis_hand.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'ModernTypewriter';
+    src: url('modern_typewriter.ttf') format('truetype');
+  }
+
+  body {
+    background-color: #000000;
+    color: #ffffff;
+    font-family: 'ModernTypewriter', 'Noto Sans', sans-serif;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+
+  nav {
+    margin-bottom: 30px;
+  }
+
+  nav a {
+    color: #ffffff;
+    text-decoration: none;
+    margin-right: 20px;
+    font-size: 1.65em;
+    font-family: 'AlanisHand', 'Roboto', 'Noto Sans', sans-serif;
+  }
+
+  nav a:hover {
+    text-decoration: underline;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px 16px;
+    margin-bottom: 30px;
+  }
+
+  .card {
+    display: block;
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #ffffff;
+    margin-bottom: 6px;
+  }
+
+  .card span {
+    font-weight: bold;
+    font-size: 0.8em;
+  }
+
+  .card:hover span {
+    text-decoration: underline;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 30px;
+    font-size: 0.85em;
+  }
+
+  .pager a {
+    color: #ffffff;
+    text-decoration: none;
+    border: 1px solid #ffffff;
+    padding: 6px 16px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .pager a:hover {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  .pager span {
+    padding: 7px 0;
+  }
+
+  .horizon {
+    display: block;
+    margin: px auto 0 auto;
+    width: 42.5%;
+  }
+
+  .horizon img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .sort {
+    margin-bottom: 20px;
+    font-size: 0.8em;
+    color: #888888;
+  }
+
+  .sort button {
+    background: none;
+    border: none;
+    padding: 0;
+    margin-left: 12px;
+    color: #888888;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .sort button:hover, .sort button.on {
+    color: #ffffff;
+    text-decoration: underline;
+  }
+
+  .tag-name {
+    grid-column: 1 / -1;
+    font-weight: bold;
+  }
+
+  @media (max-width: 480px) {
+    body {
+      padding: 20px 15px;
+    }
+
+    nav a {
+      display: inline-block;
+      margin-right: 14px;
+      margin-bottom: 8px;
+    }
+
+    .grid {
+      grid-template-columns: repeat(3, 1fr); gap: 18px 10px;
+    }
+  }
+
+  .card img, .book-cover, .detail-cover {
+    -webkit-filter: grayscale(100%);
+    filter: grayscale(100%);
+  }
+</style>
+<script id="zine-sort">
+document.addEventListener('DOMContentLoaded', function () {
+  var grid = document.querySelector('.grid');
+  var bar = document.querySelector('.sort');
+  var pager = document.querySelector('.pager');
+  if (!grid || !bar) return;
+  var here = Array.from(grid.children);
+  var all = null;
+
+  function everyCard() {
+    var pages = (bar.dataset.pages || '').split(' ').filter(Boolean);
+    if (!pages.length) return Promise.resolve(here);
+    return all = all || Promise.all(pages.map(function (page) {
+      return fetch(page).then(function (r) { return r.text(); }).then(function (t) {
+        return Array.from(new DOMParser().parseFromString(t, 'text/html').querySelectorAll('.grid .card'));
+      });
+    })).then(function (lists) { return [].concat.apply([], lists); }).catch(function () { return here; });
+  }
+
+  function name(card) { return card.textContent.trim(); }
+  function byName(a, b) { return name(a).localeCompare(name(b), undefined, { numeric: true, sensitivity: 'base' }); }
+
+  function tagged(cards) {
+    var groups = {}, out = [];
+    cards.forEach(function (card) {
+      var tags = (card.dataset.tags || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+      (tags.length ? tags : ['']).forEach(function (t) {
+        var key = t.toLowerCase();
+        (groups[key] = groups[key] || { title: t || 'Other', cards: [] }).cards.push(card);
+      });
+    });
+    Object.keys(groups).sort(function (a, b) { return !a - !b || a.localeCompare(b); }).forEach(function (key) {
+      var head = document.createElement('div');
+      head.className = 'tag-name';
+      head.textContent = groups[key].title;
+      out.push(head);
+      groups[key].cards.sort(byName).forEach(function (card) { out.push(card.cloneNode(true)); });
+    });
+    return out;
+  }
+
+  bar.addEventListener('click', function (e) {
+    var by = e.target.dataset.by;
+    if (!by) return;
+    bar.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === e.target); });
+    (by === 'default' ? Promise.resolve(here) : everyCard()).then(function (cards) {
+      if (!e.target.classList.contains('on')) return;
+      var list = by === 'name' ? cards.slice().sort(byName) : by === 'tag' ? tagged(cards) : cards;
+      grid.replaceChildren.apply(grid, list);
+      if (pager) pager.style.display = by === 'default' ? '' : 'none';
+    });
+  });
+});
+</script>
+</head>
+<body>
+
+<a href="/"><img src="banner.png" alt="MAFW Distro" style="display:block; max-width:25%; margin-bottom:30px;"></a>
+
+<nav style="font-size: 1.3em;">
+  <a href="/contact">Contact</a>
+  <a href="/mafw">mAFW?</a>
+</nav>
+
+<div class="sort">
+  Sort by:
+  <button type="button" data-by="default" class="on">Default</button>
+  <button type="button" data-by="name">Name</button>
+  <button type="button" data-by="tag">Tag</button>
+</div>
+
+<div class="grid">
+  <a class="card" href="/but-we-have-to"><img src="but_we_have_to-cover.jpg" alt="But We Have To cover"><span>But We Have To</span></a>
+  <a class="card" href="/nuclear-waste" data-tags="Eco, Southwest"><img src="niaw_cover.png" alt="Nuclear (is a) Waste cover"><span>Nuclear (is a) Waste</span></a>
+  <a class="card" href="/a-friend-of-mine-or-ours" data-tags="Self Defense"><img src="a_friend_cover.png" alt="A Friend of Mine or a Friend of Ours? cover"><span>A Friend of Mine or a Friend of Ours?</span></a>
+  <a class="card" href="/wading-through-cocytus" data-tags="Tech"><img src="wading_through_cocytus_cover.png" alt="Wading Through Cocytus cover"><span>Wading Through Cocytus</span></a>
+  <a class="card" href="/propaganda-by-the-deed"><img src="propaganda_by_the_deed-cover.jpg" alt="Propaganda By The Deed cover"><span>Propaganda By The Deed</span></a>
+  <a class="card" href="/desert" data-tags="Eco"><img src="desert_zine-cover.jpg" alt="Desert cover"><span>Desert</span></a>
+  <a class="card" href="/blessed-is-the-flame" data-tags="Nihilism"><img src="blessed_is_the_flame-cover.jpg" alt="Blessed Is The Flame cover"><span>Blessed Is The Flame</span></a>
+</div>
+
+<div class="horizon" style="width: 60.9%;">
+  <img src="bottom.png" alt="Desert horizon">
+</div>
+
+</body>
+</html>
